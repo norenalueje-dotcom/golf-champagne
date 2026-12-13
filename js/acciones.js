@@ -4,7 +4,11 @@
 function newForm(){const last=Object.values(D.part).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creada||0)-(a.creada||0))[0];
   const def=COURSES.find(c=>/caldas/i.test(c.name))||COURSES[0],cid=last&&course(last.courseId)?last.courseId:def.id,c=course(cid);
   const tee=last&&c.tees.some(t=>t.name===last.tee)?last.tee:(c.tees.find(t=>t.name==='Amarillas')||c.tees[0]).name;
-  return{fecha:today(),courseId:cid,tee,nine:last?(last.nine||'18'):'18',players:[],mode:last&&MODES.includes(last.mode)?last.mode:'mbd',nc:last&&last.nc!=null?last.nc:1,ex:last&&last.ex?Object.assign({},last.ex):{}}}
+  /* Si ya hay convocatoria con 2 a 4 jugadores, salen ya elegidos */
+  const cf=convDate(),va=((D.conv||{})[cf]||{}).va||{},yes=Object.keys(va).filter(id=>va[id]&&D.jug[id]&&!D.jug[id].arch);
+  const F={fecha:yes.length>=2&&yes.length<=4?cf:today(),courseId:cid,tee,nine:last?(last.nine||'18'):'18',players:[],mode:last&&MODES.includes(last.mode)?last.mode:'mbd',nc:last&&last.nc!=null?last.nc:1,ex:last&&last.ex?Object.assign({},last.ex):{}};
+  if(yes.length>=2&&yes.length<=4){yes.forEach(id=>addFormPlayer(id,F));if(!MODE_INFO[F.mode].ok(F.players.length))F.mode=F.players.length===4?'mbd':F.players.length===2?'match1':'medal'}
+  return F}
 function addFormPlayer(id,F0){const j=D.jug[id];if(!j)return;const F=F0||S.form;if(F.players.some(p=>p.id===id))return;F.players.push({id,n:j.n})}
 function shufflePairs(F){const ids=shuffle(F.players.map(p=>p.id));F.pair={};ids.forEach((id,i)=>F.pair[id]=i<2?1:2)}
 function createFromForm(F,k){const m=F.mode||'mbd',n=F.players.length;const id=F.fecha.replace(/-/g,'')+'-'+uid().slice(-4)+(k!=null?k:'');
@@ -79,6 +83,7 @@ function act(a,d){switch(a){
   case 'cvTog':{if(!writable())return;const f=convDate();D.conv=D.conv||{};const cv=Object.assign({fecha:f},D.conv[f]||{});cv.va=Object.assign({},cv.va);cv.va[d.id]=!cv.va[d.id];cv.updatedAt=Date.now();D.conv[f]=cv;put('convocatorias/'+f,cv);S.cvG=null;break}
   case 'cvMake':{const va=((D.conv||{})[convDate()]||{}).va||{};const ids=Object.keys(va).filter(id=>va[id]&&D.jug[id]&&!D.jug[id].arch);if(ids.length<2)return;S.cvG=makeGroups(ids);break}
   case 'cvClose':S.cvG=null;break;
+  case 'cvOne':{if(!writable())return;S.form=newForm();S.newJ=null;render();window.scrollTo(0,0);return}
   /* Desde la convocatoria se abre el formulario de cada partida, uno tras otro, para elegir juego, parejas y cartas */
   case 'cvCreate':{if(!writable()||!S.cvG)return;const f=convDate(),G=S.cvG.slice(),g=G.shift(),F=newForm();F.fecha=f;g.forEach(id=>addFormPlayer(id,F));const n=F.players.length;
     if(!MODE_INFO[F.mode].ok(n))F.mode=n===4?'mbd':n===2?'match1':'medal';S.cvQ=G;S.cvN={k:1,of:G.length+1};S.cvG=null;S.form=F;S.newJ=null;render();window.scrollTo(0,0);return}

@@ -111,7 +111,8 @@ function convCard(){const js=Object.entries(D.jug).filter(([,j])=>!j.arch).sort(
    ${G?`<div class="groups">${G.map((g,k)=>`<div class="pair"><b>Partida ${k+1}</b><span>${g.map(id=>esc((D.jug[id]||{}).n||'')).join(', ')}</span></div>`).join('')}</div>
      <div class="row"><button class="btn pri" data-a="cvCreate">Crear ${G.length===1?'la partida':'las '+G.length+' partidas'}</button><button class="btn" data-a="cvMake">Otro sorteo</button><button class="btn ghost" data-a="cvClose">Cerrar</button></div>
      <p class="hint">Los grupos salen por sorteo. Las partidas se crean con el campo, las barras, los hoyos, el juego y las cartas de la última vez; las parejas también salen por sorteo.</p>`
-    :ed&&yes.length>=2?`<button class="btn" data-a="cvMake" style="justify-self:start">Sortear partidas con los ${yes.length}</button>`:''}</section>`}
+    :ed&&yes.length>=2&&yes.length<=4?`<button class="btn pri" data-a="cvOne" style="justify-self:start">Crear la partida con los ${yes.length}</button>`
+    :ed&&yes.length>4?`<button class="btn" data-a="cvMake" style="justify-self:start">Sortear partidas con los ${yes.length}</button>`:''}</section>`}
 
 /* ---------- liga ---------- */
 function yearSums(y){return Object.entries(D.part).filter(([,P])=>(P.fecha||'').startsWith(String(y))).map(([id,P])=>({id,P,s:sumOf(id)})).filter(x=>x.s&&x.s.res)}
