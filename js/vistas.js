@@ -21,7 +21,7 @@ function vPartidas(){const ps=Object.entries(D.part).sort((a,b)=>(b[1].fecha||''
 
 function vNew(){const F=S.form,c=course(F.courseId);const js=Object.entries(D.jug).filter(([,j])=>!j.arch).sort((a,b)=>a[1].n.localeCompare(b[1].n,'es'));
   const n=F.players.length,m=F.mode||'mbd',I=MODE_INFO[m];
-  return `<header class="hd"><button class="btn ghost sm" data-a="cancelNew" style="justify-self:start">‹ Partidas</button><h1>Nueva partida</h1></header>
+  return `<header class="hd"><button class="btn ghost sm" data-a="cancelNew" style="justify-self:start">‹ Partidas</button><h1>Nueva partida${S.cvN?` <small class="mut">${S.cvN.k} de ${S.cvN.of}</small>`:''}</h1></header>${S.cvN?`<p class="note">Partida ${S.cvN.k} de ${S.cvN.of} de la convocatoria: elige cómo jugáis${S.cvN.k<S.cvN.of?'; al empezar, pasas a la siguiente':''}.</p>`:''}
   <section class="card"><div class="grid2"><label class="f">Fecha<input class="in" type="date" data-nf="fecha" value="${esc(F.fecha)}"></label>
    <label class="f">Campo<select class="in" data-nf="courseId">${COURSES.map(x=>`<option value="${esc(x.id)}"${x.id===F.courseId?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>
    <div class="f"><span class="lbl">Hoyos</span><div class="seg">${[['ida','Ida · 1-9'],['vuelta','Vuelta · 10-18'],['18','18 hoyos']].map(([v,l])=>`<button data-a="nine" data-v="${v}" aria-pressed="${F.nine===v}">${l}</button>`).join('')}</div></div>
@@ -31,7 +31,7 @@ function vNew(){const F=S.form,c=course(F.courseId);const js=Object.entries(D.ju
    ${S.newJ?vNewJ('np'):`<button class="btn sm" data-a="newJ" style="justify-self:start">+ Jugador nuevo</button>`}</section>
   <section class="card"><h2>Juego</h2><div class="chips">${MODES.map(x=>`<button class="chip" data-a="pmode" data-v="${x}" aria-pressed="${m===x}">${esc(MODE_INFO[x].l)}</button>`).join('')}</div>
    <p class="hint">${esc(I.d)}</p>${I.ok(n)?'':`<p class="note">Para «${esc(I.l)}» hacen falta ${I.need} jugadores: elígelos arriba.</p>`}
-   ${needPairs(m)&&n===4?`<div class="row" style="justify-content:space-between"><p class="lbl">Toca a un jugador para cambiarlo de pareja.</p><button class="btn sm" data-a="pshuffle">🎲 Sortear parejas</button></div><div class="pairs">${[1,2].map(k=>`<div class="pair"><b>Pareja ${k}</b>${F.players.filter(p=>pairOf(F,p.id)===k).map(p=>`<button class="chip" data-a="pswap" data-id="${esc(p.id)}">${esc(p.n)} ⇄</button>`).join('')||'<span class="mut">—</span>'}</div>`).join('')}</div>${pairsOk(F)?'':'<p class="note">Cada pareja tiene que tener 2 jugadores.</p>'}`:''}</section>
+   ${needPairs(m)&&n===4?`<div class="row" style="justify-content:space-between"><p class="lbl">Toca a un jugador para cambiarlo de pareja.</p><button class="btn sm" data-a="pshuffle">🎲 Sortear parejas</button></div><div class="pairs">${[1,2].map(k=>`<div class="pair pp${k}"><b>Pareja ${k}</b>${F.players.filter(p=>pairOf(F,p.id)===k).map(p=>`<button class="chip" data-a="pswap" data-id="${esc(p.id)}">${esc(p.n)} ⇄</button>`).join('')||'<span class="mut">—</span>'}</div>`).join('')}</div>${pairsOk(F)?'':'<p class="note">Cada pareja tiene que tener 2 jugadores.</p>'}`:''}</section>
   <section class="card"><h2>🃏 TheGolfCards</h2><div class="seg">${[[0,'Sin cartas'],[1,'1 carta'],[2,'2 cartas'],[3,'3 cartas']].map(([v,l])=>`<button data-a="ncards" data-v="${v}" aria-pressed="${(F.nc||0)===v}">${l}</button>`).join('')}</div>
    <p class="hint">${F.nc?`Al empezar, la app reparte ${F.nc} carta${F.nc>1?'s':''} al azar a cada jugador, de entre las ${deckOn().length} de la baraja (se cambian en Ajustes).`:'Elige cuántas cartas reparte la app a cada jugador al empezar.'}</p></section>
   <section class="card"><h2>Premios</h2><div class="chips">${Object.entries(EXK).map(([k,x])=>`<button class="chip" data-a="exTog" data-v="${k}" aria-pressed="${!!(F.ex&&F.ex[k])}">${x.l} (par ${x.par})</button>`).join('')}</div>
@@ -42,10 +42,18 @@ function vNewJ(ctx){const J=S.newJ;return `<div class="card" style="background:v
   <div class="row"><button class="btn pri" data-a="saveJ" data-ctx="${ctx}">Guardar</button><button class="btn" data-a="cancelJ">Cancelar</button>${S.editJ?`<button class="btn danger" data-a="archJ">Quitar del grupo</button>`:''}</div></div>`}
 
 function vPartida(){const C=calc(S.pid);if(!C)return header('Partida')+'<p class="note">No encuentro esta partida.</p><button class="btn" data-a="back">‹ Partidas</button>';
-  const{P,c}=C;return `<header class="hd"><div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="back">‹ Partidas</button>${writable()?'<button class="btn sm danger" data-a="delP">Borrar partida</button>':''}</div><h1>${esc(c.name)}</h1><p class="lbl">${esc(fdate(P.fecha))} · ${esc(nineTxt(P))} · ${esc(MODE_INFO[C.mode].l)}</p><p class="sync" id="sync">${esc(syncTxt())}</p></header>
-  ${pinWarn()}
+  const{P,c}=C;return `<header class="hd"><div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="back">‹ Partidas</button>${writable()?`<div class="row"><button class="btn sm" data-a="pedit" aria-expanded="${!!S.pedit}">⚙ Juego y parejas</button><button class="btn sm danger" data-a="delP">Borrar</button></div>`:''}</div><h1>${esc(c.name)}</h1><p class="lbl">${esc(fdate(P.fecha))} · ${esc(nineTxt(P))} · ${esc(MODE_INFO[C.mode].l)}</p><p class="sync" id="sync">${esc(syncTxt())}</p></header>
+  ${pinWarn()}${S.pedit&&writable()?vPEdit(C):''}
   <div class="seg">${[['hoyo','Hoyo a hoyo'],['tarjeta','Tarjeta'],['res','Resultado']].map(([v,l])=>`<button data-a="ptab" data-v="${v}" aria-pressed="${S.ptab===v}">${l}</button>`).join('')}</div>
   ${S.ptab==='hoyo'?vHole(C):S.ptab==='tarjeta'?vCard(C):vRes(C)}`}
+/* Cambiar el juego, las parejas o repartir cartas con la partida ya creada */
+function pairsBox(ids,P,act,sel){return `<div class="pairs">${[0,1].map(k=>`<div class="pair pp${k+1}"><b>Pareja ${k+1}</b>${ids[k].map(id=>`<button class="chip" data-a="${act}" data-id="${esc(id)}" aria-pressed="${sel===id}">${esc((P.players.find(p=>p.id===id)||{}).n||'')}</button>`).join('')||'<span class="mut">—</span>'}</div>`).join('')}</div>`}
+function vPEdit(C){const P=C.P,n=P.players.length,m=C.mode,ids=Array.isArray(P.pairs)&&P.pairs.length===2?P.pairs:[P.players.slice(0,2).map(p=>p.id),P.players.slice(2).map(p=>p.id)];
+  return `<section class="card pedit"><h2>Juego y parejas</h2><div class="chips">${MODES.filter(x=>MODE_INFO[x].ok(n)).map(x=>`<button class="chip" data-a="peMode" data-v="${x}" aria-pressed="${m===x}">${esc(MODE_INFO[x].l)}</button>`).join('')}</div>
+   <p class="hint">${esc(MODE_INFO[m].d)}</p>
+   ${needPairs(m)&&n===4?`<div class="row" style="justify-content:space-between"><p class="lbl">${S.peSel?'Ahora toca a alguien de la otra pareja para cambiarlos.':'Toca a un jugador y luego a uno de la otra pareja para cambiarlos.'}</p><button class="btn sm" data-a="peShuffle">🎲 Sortear</button></div>${pairsBox(ids,P,'peSwap',S.peSel)}`:''}
+   ${P.cards?`<p class="lbl">🃏 Cartas repartidas: ${Object.values(P.cards)[0].length} por jugador.</p>`:`<div class="f"><span class="lbl">🃏 TheGolfCards: repartir ahora</span><div class="row">${[1,2,3].map(v=>`<button class="btn sm" data-a="peDeal" data-v="${v}">${v} carta${v>1?'s':''}</button>`).join('')}</div></div>`}
+   <p class="hint">Los cambios recalculan la partida con los golpes ya apuntados.</p><button class="btn" data-a="pedit" style="justify-self:start">Hecho</button></section>`}
 /* Marcador de los match */
 function matchStatus(C){const M=C.match,nm=k=>esc(pairName(C,k));if(!M)return '';if(!M.n)return 'Aún sin hoyos completos';
   if(M.kind==='mbmedal'){const d=M.pa-M.pb;return d===0?(M.decided?'Empate':'Van empatados'):`${M.decided?'Gana':'Va ganando'} ${nm(d<0?0:1)} por ${Math.abs(d)} golpe${Math.abs(d)>1?'s':''}`}
@@ -57,7 +65,7 @@ function holeTxt(C,h){const M=C.match,hm=M&&M.holes[h],nm=k=>esc(pairName(C,k));
   if(M.kind==='myp'){const who=x=>x==='a'?nm(0):x==='b'?nm(1):'nadie';return `Hoyo ${h}: mejor bola → ${who(hm.best)} · peor bola → ${hm.worst==='='?'nadie':'punto para '+who(hm.worst)}`}
   return `Hoyo ${h}: ${hm.a?'lo gana '+nm(0):hm.b?'lo gana '+nm(1):'empatado'}${hm.tb?' (desempata la peor)':''}`}
 function matchCard(C,h){const M=C.match;if(!M)return '';const sc=M.kind==='mbmedal'?`${M.pa} – ${M.pb}`:`${ptsTxt(M.pa)} – ${ptsTxt(M.pb)}`;
-  return `<div class="match"><div class="mrow"><span class="pn">${esc(pairName(C,0))}</span><b class="msc">${sc}</b><span class="pn r">${esc(pairName(C,1))}</span></div><p class="lbl">${matchStatus(C)}</p>${h!=null?`<p class="mh">${holeTxt(C,h)}</p>`:''}</div>`}
+  return `<div class="match"><div class="mrow"><span class="pn pp1">${esc(pairName(C,0))}</span><b class="msc">${sc}</b><span class="pn r pp2">${esc(pairName(C,1))}</span></div><p class="lbl">${matchStatus(C)}</p>${h!=null?`<p class="mh">${holeTxt(C,h)}</p>`:''}</div>`}
 function board(C){const sb=C.order.map(i=>C.R[i]);return `<div class="board">${sb.map((r,k)=>`<div class="brow"><span class="pos">${k+1}</span><span class="nm">${esc(r.p.n)}</span><span class="pt">${C.ptsOk?r.pts+' <small class="th">skins</small>':''}</span><span class="pt">${r.n?toPar(r.tp):'–'} <small class="th">${r.n?r.br+' golpes'+(r.n<C.nh?' · '+r.n+' h':''):''}</small></span></div>`).join('')}</div>`}
 function skinsLine(C,h){const G=C.game;if(!G)return '';const x=G.holes[h],nm=i=>esc(C.R[i].p.n);
   return `<p class="gm">${x?(x.w!=null?`Se lo lleva <b>${nm(x.w)}</b>: ${x.v} skin${x.v>1?'s':''}`:`Empate: el bote pasa al siguiente (${x.carry})`):h===G.next?`En juego en este hoyo: <b>${G.pot+1} skin${G.pot?'s':''}</b>${G.pot?' (con bote)':''}`:'Se decide cuando estén apuntados los hoyos anteriores'}</p>`}
@@ -75,11 +83,11 @@ const NAMES={'-3':'albatros','-2':'eagle','-1':'birdie','0':'par','1':'bogey','2
 /* Fila de un jugador en el hoyo: un toque para apuntar */
 function pRow(C,r,h,par,ed){const g=gOf(S.pid,r.p.id,h),res=r.hs[h-1],ab=abOf(S.pid,r.p.id),nm=esc(r.p.n);
   const vals=[par-1,par,par+1,par+2,par+3].filter(v=>v>=1),out=g!=null&&g!=='X'&&!vals.includes(g),open=out||(S.more&&S.more[r.p.id+'@'+h]);
-  const pk=C.match&&!C.match.one?C.match.ids.findIndex(a=>a.includes(r.p.id)):-1;
+  const pk=pairNo(C,r.p.id)-1;
   const pick=ed?`<div class="pick" role="group" aria-label="${nm}: golpes en el hoyo ${h}">${vals.map(v=>`<button class="pk${v===par?' par':''}" data-a="gs" data-j="${esc(r.p.id)}" data-v="${v}" aria-pressed="${g===v}" aria-label="${nm}: ${v} golpes (${NAMES[v-par]||''})">${v}<small>${NAMES[v-par]||''}</small></button>`).join('')}<button class="pk rx" data-a="gxr" data-j="${esc(r.p.id)}" aria-pressed="${g==='X'}" aria-label="${nm}: raya">Raya</button></div>`:'';
   const step=ed&&open?`<div class="stepper mini"><button class="step" data-a="g" data-j="${esc(r.p.id)}" data-v="-1" aria-label="${nm}: un golpe menos">−</button><span class="val${g==null?' mut':''}">${g==null?'–':g==='X'?'X':g}</span><button class="step" data-a="g" data-j="${esc(r.p.id)}" data-v="1" aria-label="${nm}: un golpe más">+</button></div>`:'';
   const canDel=ed&&g!=null&&!(ab&&h>=ab&&g==='X'&&!(cardsOf(S.pid)[r.p.id].g||{})[h]);
-  return `<div class="prow${ab?' ab':''}"><div class="pname"><b>${nm}</b>${ab?`<span class="abt">Abandonó en el ${ab}</span>`:''}<small>${pk>=0?`<span class="ptag p${pk+1}">Pareja ${pk+1}</span> `:''}${r.n?`${r.br} golpes · ${toPar(r.tp)}`:'Sin golpes aún'}</small></div>
+  return `<div class="prow${ab?' ab':''}${pk>=0?' pp'+(pk+1):''}"><div class="pname"><b>${nm}</b>${ab?`<span class="abt">Abandonó en el ${ab}</span>`:''}<small>${pk>=0?`<span class="ptag p${pk+1}">Pareja ${pk+1}</span> `:''}${r.n?`${r.br} golpes · ${toPar(r.tp)}`:'Sin golpes aún'}</small></div>
    <div class="now" aria-label="${nm}: ${g==null?'sin apuntar':g==='X'?'raya':g+' golpes'}">${g==null?'<b style="color:var(--line)">–</b>':g==='X'?'<b class="x">X</b>':`<b>${g}</b>`}${res&&!res.x?esc(NAMES[res.d]||(res.d>0?'+'+res.d:res.d)):''}${res&&res.pts!=null&&C.mode==='skins'&&res.pts?`<small>${res.pts} skin${res.pts>1?'s':''}</small>`:''}</div>
    ${pick}
    <div class="more">${step}
@@ -88,14 +96,14 @@ function pRow(C,r,h,par,ed){const g=gOf(S.pid,r.p.id,h),res=r.hs[h-1],ab=abOf(S.
 function vCard(C){const{c,R}=C,HL=C.H;const sub=(a,b,lab)=>`<tr class="sub"><td class="l">${lab}</td><td>${c.holes.slice(a,b).reduce((s,h)=>s+h.par,0)}</td>${R.map(r=>{const hs=r.hs.slice(a,b);return `<td>${hs.some(Boolean)?hs.reduce((s,x)=>s+(x?x.gross:0),0):''}</td>`}).join('')}</tr>`;
   const rows=i=>`<tr><td class="l"><button class="sortb" data-a="hole2" data-n="${i+1}" aria-label="Ir al hoyo ${i+1}">${i+1}</button></td><td>${c.holes[i].par}</td>${R.map(r=>`<td>${badge(r.hs[i])}</td>`).join('')}</tr>`;
   const idx=HL.map(n=>n-1),ida=idx.filter(i=>i<9),vta=idx.filter(i=>i>=9);
-  return `<section class="card"><div class="scroll"><table class="tbl"><thead><tr><th class="l">Hoyo</th><th>Par</th>${R.map(r=>`<th class="nm">${esc(r.p.n)}</th>`).join('')}</tr></thead><tbody>
+  return `<section class="card"><div class="scroll"><table class="tbl"><thead><tr><th class="l">Hoyo</th><th>Par</th>${R.map(r=>`<th class="nm${pairNo(C,r.p.id)?' pp'+pairNo(C,r.p.id):''}">${esc(r.p.n)}</th>`).join('')}</tr></thead><tbody>
   ${ida.length?ida.map(rows).join('')+sub(0,9,'Ida'):''}${vta.length?vta.map(rows).join('')+sub(9,c.holes.length,'Vuelta'):''}</tbody>
   <tfoot><tr><td class="l">Golpes</td><td>${HL.reduce((a,n)=>a+c.holes[n-1].par,0)}</td>${R.map(r=>`<td>${r.n?r.br:''}</td>`).join('')}</tr><tr><td class="l">Al par</td><td></td>${R.map(r=>`<td>${r.n?toPar(r.tp):''}</td>`).join('')}</tr></tfoot></table></div>
   <p class="hint">Círculo: birdie (doble, eagle). Cuadrado: bogey (doble, doble bogey; relleno, triple o más). X: raya, cuenta como doble bogey.</p></section>`}
 function vRes(C){const{R,order,full}=C;
   if(C.match){const M=C.match,HL=C.H.filter(h=>M.holes[h]);const win=M.decided&&M.pa!==M.pb?pairName(C,M.low?(M.pa<M.pb?0:1):(M.pa>M.pb?0:1)):null;
     return `<section class="card">${win?`<div class="podium"><span class="k">🍾 Ganadores</span><b>${esc(win)}</b><span>${matchStatus(C)}</span></div>`:''}<h2>${esc(MODE_INFO[C.mode].l)}</h2>${matchCard(C,null)}
-    ${HL.length?`<div class="scroll"><table class="tbl ptb"><thead><tr><th class="l">Hoyo</th>${HL.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${[0,1].map(k=>`<tr><td class="l nm">${esc(pairName(C,k))}</td>${HL.map(h=>{const v=k?M.holes[h].b:M.holes[h].a,o=k?M.holes[h].a:M.holes[h].b;return `<td class="${(M.low?v<o:v>o)?'hw':''}">${v}${M.holes[h].tb&&v?'*':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>${HL.some(h=>M.holes[h].tb)?'<p class="hint">* Hoyo decidido por la peor bola.</p>':''}`:''}
+    ${HL.length?`<div class="scroll"><table class="tbl ptb"><thead><tr><th class="l">Hoyo</th>${HL.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${[0,1].map(k=>`<tr><td class="l nm pp${k+1}">${esc(pairName(C,k))}</td>${HL.map(h=>{const v=k?M.holes[h].b:M.holes[h].a,o=k?M.holes[h].a:M.holes[h].b;return `<td class="${(M.low?v<o:v>o)?'hw':''}">${v}${M.holes[h].tb&&v?'*':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>${HL.some(h=>M.holes[h].tb)?'<p class="hint">* Hoyo decidido por la peor bola.</p>':''}`:''}
     ${shareBtn(C)}${how('Cómo se juega',`<p>${esc(MODE_INFO[C.mode].d)}</p><p>Todo scratch: golpes brutos, sin hándicap. La raya cuenta como la peor bola.</p>`)}</section>${indTable(C)}${resExtras(C)}${dayBoard(C)}`}
   const top=R[order[0]];
   return `<section class="card">${top&&top.n?`<div class="podium"><span class="k">${C.out?'🍾 Ganador':'Va ganando'}</span><b>${esc(top.p.n)}</b><span>${C.ptsOk?top.pts+' skins · ':''}${top.br} golpes (${toPar(top.tp)})</span></div>`:''}

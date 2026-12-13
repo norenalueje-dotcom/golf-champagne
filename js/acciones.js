@@ -11,7 +11,7 @@ function createFromForm(F,k){const m=F.mode||'mbd',n=F.players.length;const id=F
   const P={fecha:F.fecha,courseId:F.courseId,tee:F.tee,creada:Date.now()+(k||0),mode:MODE_INFO[m].ok(n)?m:(n===4?'mbd':'medal'),nc:F.nc||0,
     ...(needPairs(m)&&pairsOk(F)?{pairs:[1,2].map(k=>F.players.filter(p=>pairOf(F,p.id)===k).map(p=>p.id))}:{}),
     ...(F.ex&&Object.values(F.ex).some(Boolean)?{ex:Object.assign({},F.ex)}:{}),
-    nine:F.nine==='18'?null:F.nine,players:F.players.map(p=>({id:p.id,n:p.n,hj:0}))};
+    nine:F.nine==='18'?null:F.nine,players:(needPairs(m)&&pairsOk(F)?[1,2].flatMap(k=>F.players.filter(p=>pairOf(F,p.id)===k)):F.players).map(p=>({id:p.id,n:p.n,hj:0}))};
   const cards=F.nc?deal(F.players.map(p=>p.id),F.nc):null;if(cards)P.cards=cards;
   D.part[id]=P;D.cards[id]={};put('partidas/'+id,P);return id}
 function setScore(jid,delta){const P=D.part[S.pid];if(!P)return;const c=course(P.courseId),h=S.hole,par=c.holes[h-1].par;
@@ -24,7 +24,7 @@ function act(a,d){switch(a){
   case 'tab':if(d.v==='liga')loadAllCards();S.view=d.v;S.pid=null;S.form=null;S.player=null;S.newJ=null;S.editJ=null;S.cs=null;render();window.scrollTo(0,0);return;
   case 'theme':setTheme(themeNow()==='club'?'sol':'club');break;
   case 'newP':S.form=newForm();S.newJ=null;render();window.scrollTo(0,0);return;
-  case 'cancelNew':S.form=null;S.newJ=null;break;
+  case 'cancelNew':S.form=null;S.newJ=null;S.cvQ=null;S.cvN=null;break;
   case 'nine':S.form.nine=d.v;break;
   case 'pmode':S.form.mode=d.v;break;
   case 'ncards':S.form.nc=+d.v;break;
@@ -38,9 +38,13 @@ function act(a,d){switch(a){
   case 'saveJ':{const n=(S.newJ.n||'').trim();if(!n){alert('Escribe el nombre.');return}const id=S.editJ||uid();const j=Object.assign({},D.jug[id]||{},{n,updatedAt:Date.now()});D.jug[id]=j;put('jugadores/'+id,j);
     if(d.ctx==='np'&&S.form)addFormPlayer(id);S.newJ=null;S.editJ=null;break}
   case 'archJ':S.confirm={t:'¿Quitar a este jugador del grupo? Sus partidas jugadas se mantienen.',ok:'Quitar',a:'archJ2',id:S.editJ};break;
-  case 'createP':{const F=S.form;if(!F.players.length||!modeOk(F))return;const id=createFromForm(F);S.form=null;openP(id);if(D.part[id].cards)toast('🃏 Cartas repartidas');return}
+  case 'createP':{const F=S.form;if(!F.players.length||!modeOk(F))return;const id=createFromForm(F);S.form=null;
+    if(S.cvQ&&S.cvQ.length){const g=S.cvQ.shift(),N=newForm();N.fecha=F.fecha;N.mode=F.mode;N.nc=F.nc;N.ex=Object.assign({},F.ex);N.courseId=F.courseId;N.tee=F.tee;N.nine=F.nine;g.forEach(j=>addFormPlayer(j,N));if(!MODE_INFO[N.mode].ok(N.players.length))N.mode=N.players.length===4?'mbd':N.players.length===2?'match1':'medal';
+      S.form=N;S.cvN={k:S.cvN.k+1,of:S.cvN.of};toast(`Partida ${S.cvN.k-1} creada. Ahora la ${S.cvN.k}`);render();window.scrollTo(0,0);return}
+    const many=S.cvN&&S.cvN.of>1;S.cvN=null;S.cvQ=null;if(many){S.pid=null;render();window.scrollTo(0,0);toast('Partidas creadas');return}
+    openP(id);if(D.part[id].cards)toast('🃏 Cartas repartidas');return}
   case 'openP':S.view='partidas';S.player=null;openP(d.id);return;
-  case 'back':S.pid=null;S.cs=null;render();window.scrollTo(0,0);return;
+  case 'back':S.pid=null;S.cs=null;S.pedit=false;render();window.scrollTo(0,0);return;
   case 'ptab':S.ptab=d.v;render();window.scrollTo(0,0);return;
   case 'hole':S.hole=+d.n;S.cs=null;render();window.scrollTo(0,0);return;
   case 'hole2':S.hole=+d.n;S.ptab='hoyo';render();window.scrollTo(0,0);return;
@@ -75,9 +79,17 @@ function act(a,d){switch(a){
   case 'cvTog':{if(!writable())return;const f=convDate();D.conv=D.conv||{};const cv=Object.assign({fecha:f},D.conv[f]||{});cv.va=Object.assign({},cv.va);cv.va[d.id]=!cv.va[d.id];cv.updatedAt=Date.now();D.conv[f]=cv;put('convocatorias/'+f,cv);S.cvG=null;break}
   case 'cvMake':{const va=((D.conv||{})[convDate()]||{}).va||{};const ids=Object.keys(va).filter(id=>va[id]&&D.jug[id]&&!D.jug[id].arch);if(ids.length<2)return;S.cvG=makeGroups(ids);break}
   case 'cvClose':S.cvG=null;break;
-  case 'cvCreate':{if(!writable()||!S.cvG)return;const f=convDate();S.cvG.forEach((g,k)=>{const F=newForm();F.fecha=f;g.forEach(id=>addFormPlayer(id,F));const n=F.players.length;
-      if(!MODE_INFO[F.mode].ok(n))F.mode=n===4?'mbd':n===2?'match1':'medal';if(needPairs(F.mode))shufflePairs(F);createFromForm(F,k)});S.cvG=null;toast('Partidas creadas para el '+shortD(f));break}
+  /* Desde la convocatoria se abre el formulario de cada partida, uno tras otro, para elegir juego, parejas y cartas */
+  case 'cvCreate':{if(!writable()||!S.cvG)return;const f=convDate(),G=S.cvG.slice(),g=G.shift(),F=newForm();F.fecha=f;g.forEach(id=>addFormPlayer(id,F));const n=F.players.length;
+    if(!MODE_INFO[F.mode].ok(n))F.mode=n===4?'mbd':n===2?'match1':'medal';S.cvQ=G;S.cvN={k:1,of:G.length+1};S.cvG=null;S.form=F;S.newJ=null;render();window.scrollTo(0,0);return}
   case 'kingC':S.kingC=d.v;break;
+  case 'pedit':S.pedit=!S.pedit;S.peSel=null;break;
+  case 'peMode':{if(!writable())return;const P=D.part[S.pid];if(!P)return;P.mode=d.v;if(needPairs(d.v)&&!(Array.isArray(P.pairs)&&P.pairs.length===2))P.pairs=[P.players.slice(0,2).map(p=>p.id),P.players.slice(2,4).map(p=>p.id)];put('partidas/'+S.pid,P);break}
+  case 'peShuffle':{if(!writable())return;const P=D.part[S.pid];if(!P)return;const ids=shuffle(P.players.map(p=>p.id));P.pairs=[ids.slice(0,2),ids.slice(2,4)];S.peSel=null;put('partidas/'+S.pid,P);break}
+  case 'peSwap':{if(!writable())return;const P=D.part[S.pid];if(!P)return;if(!(Array.isArray(P.pairs)&&P.pairs.length===2))P.pairs=[P.players.slice(0,2).map(p=>p.id),P.players.slice(2,4).map(p=>p.id)];
+    if(!S.peSel||S.peSel===d.id){S.peSel=S.peSel===d.id?null:d.id;break}const a=pairNoP(P,S.peSel)-1,b=pairNoP(P,d.id)-1;if(a===b){S.peSel=d.id;break}
+    const pr=P.pairs.map(x=>x.slice());pr[a][pr[a].indexOf(S.peSel)]=d.id;pr[b][pr[b].indexOf(d.id)]=S.peSel;P.pairs=pr;S.peSel=null;put('partidas/'+S.pid,P);break}
+  case 'peDeal':{if(!writable())return;const P=D.part[S.pid];if(!P||P.cards)return;const c=deal(P.players.map(p=>p.id),+d.v);if(c){P.cards=c;P.nc=+d.v;put('partidas/'+S.pid,P);toast('🃏 Cartas repartidas')}break}
   case 'delP':S.confirm={t:'¿Borrar esta partida y sus tarjetas? No se puede deshacer.',ok:'Borrar',a:'delP2',id:S.pid};break;
   case 'season':S.season=d.v;break;
   case 'player':S.player=d.id||null;render();window.scrollTo(0,0);return;

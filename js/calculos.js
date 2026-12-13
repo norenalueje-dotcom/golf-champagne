@@ -9,7 +9,7 @@ const abOf=(pid,jid)=>{const c=cardsOf(pid)[jid];return c&&c.ab||null};
 /* Raya: cuenta como doble bogey para los totales; en los match es la peor bola posible */
 function holeRes(c,h,g){const par=c.holes[h-1].par;if(g==null)return null;if(g==='X')return{x:1,gross:par+2,d:2};return{gross:g,d:g-par}}
 const valG=x=>x.x?1e3:x.gross;
-function calc(pid){const P=D.part[pid];if(!P)return null;const c=course(P.courseId);if(!c)return null;const H=holesOf(P,c),nh=H.length,ps=P.players||[];
+function calc(pid){const P=D.part[pid];if(!P)return null;const c=course(P.courseId);if(!c)return null;const H=holesOf(P,c),nh=H.length,ps=orderedPlayers(P);
   const R=ps.map(p=>{const hs=Array(c.holes.length).fill(null);let n=0,br=0,pr=0;const cnt=[0,0,0,0,0];const pp={3:[0,0],4:[0,0],5:[0,0]};
     for(const h of H){const r=holeRes(c,h,gOf(pid,p.id,h));hs[h-1]=r;if(!r)continue;const par=c.holes[h-1].par;n++;br+=r.gross;pr+=par;
       cnt[r.x?4:r.d<=-2?0:r.d===-1?1:r.d===0?2:r.d===1?3:4]++;if(!r.x&&pp[par]){pp[par][0]+=r.gross;pp[par][1]++}}
@@ -25,6 +25,11 @@ function calc(pid){const P=D.part[pid];if(!P)return null;const c=course(P.course
   const order=R.map((r,i)=>i).sort((a,b)=>ptsOk&&R[b].pts!==R[a].pts?R[b].pts-R[a].pts:(R[b].n-R[a].n)||(R[a].tp-R[b].tp));
   const C={pid,P,c,H,nh,R,full,ptsOk,mode,match,game,order,abH,abBy:abs.length?abs[0].p:null,ex:extrasOf(pid,P,c,H),rd:rondasOf(pid,ps),cu:cardUses(pid,P)};
   C.out=outcome(C);return C}
+/* Los de la misma pareja, seguidos: pareja 1 arriba, pareja 2 abajo */
+function orderedPlayers(P){const ps=P.players||[];if(!Array.isArray(P.pairs)||P.pairs.length!==2)return ps;const ids=[...P.pairs[0],...P.pairs[1]];
+  return ids.map(id=>ps.find(p=>p.id===id)).filter(Boolean).concat(ps.filter(p=>!ids.includes(p.id)))}
+const pairNo=(C,id)=>{const M=C.match;if(!M||M.one||!M.ids)return 0;const k=M.ids.findIndex(a=>a.includes(id));return k<0?0:k+1};
+const pairNoP=(P,id)=>Array.isArray(P.pairs)?P.pairs.findIndex(a=>a.includes(id))+1:0;
 const pairIx=(P,R)=>{const pr=P.pairs;if(!Array.isArray(pr)||pr.length!==2)return null;const ix=pr.map(ids=>ids.map(id=>R.findIndex(r=>r.p.id===id)).filter(i=>i>=0));return ix.some(a=>a.length!==2)?null:{ix,ids:pr}};
 /* Match por hoyos: fourball (mejor bola), mejor bola desempata la peor, suma de golpes y 1 contra 1 */
 function holeMatch(P,R,H,mode){let pi;if(mode==='match1'){if(R.length!==2)return null;pi={ix:[[0],[1]],ids:[[R[0].p.id],[R[1].p.id]],one:true}}else{pi=pairIx(P,R);if(!pi)return null}

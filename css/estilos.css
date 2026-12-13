@@ -171,3 +171,14 @@ ul.used{border-top:1px solid var(--line);padding-top:8px}ul.used .x,.deck .x{bor
 .ptag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 7px;margin-right:4px;background:var(--soft);color:var(--g)}.ptag.p2{background:var(--g);color:var(--gi)}
 .item small br+*{display:inline}
 .lg{font-weight:700;border-bottom:2px solid}.lg.pos{border-color:var(--r-bo)}.lg.neg{border-color:var(--flag)}.lg.joker{border-color:var(--gold)}
+/* Parejas: cada una con su tono suave */
+:root{--p1:light-dark(#E6EEF5,#1D2830);--p2:light-dark(#F6E5DF,#33231E)}
+@supports not (color:light-dark(#000,#fff)){:root{--p1:#E6EEF5;--p2:#F6E5DF}:root[data-theme="club"]{--p1:#1D2830;--p2:#33231E}}
+.prow.pp1,.prow.pp2{border-top:0;border-radius:12px;padding:10px;margin-top:6px}.prow.pp1{background:var(--p1)}.prow.pp2{background:var(--p2)}
+.prow.pp1+.prow.pp2{margin-top:14px}
+.ptag.p1{background:var(--card);color:var(--ink);border:1px solid var(--line)}.ptag.p2{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.pair.pp1{background:var(--p1)}.pair.pp2{background:var(--p2)}
+th.pp1,td.pp1,.hand.pp1{background:var(--p1)}th.pp2,td.pp2,.hand.pp2{background:var(--p2)}.hand.pp1,.hand.pp2{border-radius:10px;padding:8px;border-top:0;margin-top:6px}
+.match .pn.pp1,.match .pn.pp2{border-radius:8px;padding:4px 8px}.match .pn.pp1{background:var(--p1)}.match .pn.pp2{background:var(--p2)}
+.pedit{border-color:var(--g)}
+h1 small{font:500 15px var(--body)}
