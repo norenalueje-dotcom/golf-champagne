@@ -94,13 +94,19 @@ function act(a,d){switch(a){
   case 'peSwap':{if(!writable())return;const P=D.part[S.pid];if(!P)return;if(!(Array.isArray(P.pairs)&&P.pairs.length===2))P.pairs=[P.players.slice(0,2).map(p=>p.id),P.players.slice(2,4).map(p=>p.id)];
     if(!S.peSel||S.peSel===d.id){S.peSel=S.peSel===d.id?null:d.id;break}const a=pairNoP(P,S.peSel)-1,b=pairNoP(P,d.id)-1;if(a===b){S.peSel=d.id;break}
     const pr=P.pairs.map(x=>x.slice());pr[a][pr[a].indexOf(S.peSel)]=d.id;pr[b][pr[b].indexOf(d.id)]=S.peSel;P.pairs=pr;S.peSel=null;put('partidas/'+S.pid,P);break}
-  case 'peDeal':{if(!writable())return;const P=D.part[S.pid];if(!P||P.cards)return;const c=deal(P.players.map(p=>p.id),+d.v);if(c){P.cards=c;P.nc=+d.v;put('partidas/'+S.pid,P);toast('🃏 Cartas repartidas')}break}
+  /* Cambiar el número de cartas: añade cartas nuevas o quita las que no se han usado; 0 = sin cartas */
+  case 'peDeal':{if(!writable())return;const P=D.part[S.pid];if(!P)return;const n=+d.v,C=calc(S.pid),usedU=new Set(C.cu.list.map(u=>u.u));
+    if(n===0){if(C.cu.list.length){S.confirm={t:`¿Jugar sin cartas? Se borran las cartas y ${C.cu.list.length===1?'la ya jugada':'las '+C.cu.list.length+' ya jugadas'}.`,ok:'Quitar las cartas',a:'noCards'};break}delete P.cards;P.nc=0;put('partidas/'+S.pid,P);toast('Partida sin cartas');break}
+    const ids=P.players.map(p=>p.id),cards=Object.assign({},P.cards||{});let added=0,removed=0;
+    ids.forEach(id=>{let a=(cards[id]||[]).slice();if(a.length<n){const ex=deal([id],n-a.length);a=a.concat(ex[id]);added+=n-((cards[id]||[]).length)}else while(a.length>n){let i=-1;for(let k=a.length-1;k>=0;k--)if(!usedU.has(a[k].u)){i=k;break}if(i<0)break;a.splice(i,1);removed++}cards[id]=a});
+    P.cards=cards;P.nc=n;put('partidas/'+S.pid,P);toast(added?`🃏 Repartidas ${added} carta${added>1?'s':''} más`:removed?`Quitadas ${removed} carta${removed>1?'s':''} sin usar`:`🃏 ${n} carta${n>1?'s':''} por jugador`);break}
   case 'delP':S.confirm={t:'¿Borrar esta partida y sus tarjetas? No se puede deshacer.',ok:'Borrar',a:'delP2',id:S.pid};break;
   case 'season':S.season=d.v;break;
   case 'player':S.player=d.id||null;render();window.scrollTo(0,0);return;
   case 'no':S.confirm=null;break;
   case 'yes':{const C=S.confirm;S.confirm=null;if(!C)break;
     if(C.a==='archJ2'){const j=D.jug[C.id];if(j){const nj=Object.assign({},j,{arch:true,updatedAt:Date.now()});D.jug[C.id]=nj;put('jugadores/'+C.id,nj)}S.newJ=null;S.editJ=null}
+    else if(C.a==='noCards'){const P=D.part[S.pid];if(P){delete P.cards;P.nc=0;put('partidas/'+S.pid,P);const X=Object.assign({},(D.cards[S.pid]||{})._x||{});if(X.uses){X.uses=[];saveX(X)}toast('Partida sin cartas')}}
     else if(C.a==='delP2'){const P=D.part[C.id];if(P){(P.players||[]).forEach(p=>del(`partidas/${C.id}/tarjetas/${p.id}`));if((D.cards[C.id]||{})._x)del(`partidas/${C.id}/tarjetas/_x`)}delete D.part[C.id];delete D.cards[C.id];del('partidas/'+C.id);S.pid=null}
     break}
   case 'noop':return;
