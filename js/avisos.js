@@ -25,7 +25,7 @@ function avCard(full){
   const h=`<h2>🔔 Avisos de cartas</h2>`;
   let b;
   if(st==='ios')b=`<p>Para que te llegue un aviso cuando te jueguen una carta, en iPhone primero hay que poner la app en la pantalla de inicio:</p>
-    <ol class="steps"><li>Toca <b>Compartir</b> en Safari (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Añadir a pantalla de inicio</b> y pulsa <b>Añadir</b>.</li><li>Abre <b>Champagne</b> desde el icono nuevo: allí te pedirá activar los avisos. Si apuntas resultados, pon el PIN del grupo otra vez en el icono.</li></ol>
+    <ol class="steps"><li>Toca <b>Compartir</b> (el cuadrado con la flecha hacia arriba). Si no lo ves, toca antes <b>⋯</b> abajo a la derecha.</li><li>Elige <b>Añadir a pantalla de inicio</b> (si no sale, desliza la lista hacia arriba o toca <b>Ver más</b>). Deja activado <b>Abrir como app web</b> si aparece, y pulsa <b>Añadir</b>.</li><li>Abre <b>Champagne</b> desde el icono nuevo: allí te pedirá activar los avisos. Si apuntas resultados, pon el PIN del grupo otra vez en el icono.</li></ol>
     <div class="row">${notNow}</div>`;
   else if(st==='nosup')b=`<p class="lbl">Este navegador no puede recibir avisos. En Android, abre la app con Chrome. En iPhone, con Safari y añadiéndola a la pantalla de inicio (hace falta iOS 16.4 o más nuevo).</p>`;
   else if(st==='denied')b=`<p>Las notificaciones de esta app están bloqueadas en este móvil. Para activarlas:</p>
