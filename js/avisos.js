@@ -19,7 +19,7 @@ const avName=()=>{const j=D.jug[avGet('yo')];return j?esc(j.n):''};
 /* Tarjeta de avisos. En Partidas solo aparece mientras falte algo por hacer; en Ajustes, siempre. */
 function avCard(full){
   const st=avState(),later=+avGet('later')||0;
-  if(!full){if(st==='on'||st==='nosup'||Date.now()-later<7*864e5||!Object.keys(D.jug).length)return ''}
+  if(!full){if(st==='on'||st==='nosup'||Date.now()-later<7*864e5||!Object.values(D.jug).some(j=>j&&!j.arch))return ''}
   const msg=avMsg?`<p class="note" role="alert">${esc(avMsg)}</p>`:'';
   const notNow=full?'':`<button class="btn sm" data-a="av" data-v="later">Ahora no</button>`;
   const h=`<h2>🔔 Avisos de cartas</h2>`;
@@ -31,6 +31,7 @@ function avCard(full){
   else if(st==='denied')b=`<p>Las notificaciones de esta app están bloqueadas en este móvil. Para activarlas:</p>
     ${avIOS()?`<p class="lbl">Ajustes del iPhone › <b>Notificaciones</b> › <b>Champagne</b> › activa <b>Permitir notificaciones</b>.</p>`:`<p class="lbl">Toca el icono que hay a la izquierda de la dirección (o los ⋮ › Información del sitio) › <b>Permisos</b> › <b>Notificaciones</b> › <b>Permitir</b>.</p>`}
     <div class="row"><button class="btn pri" data-a="av" data-v="on">Ya lo he cambiado</button>${notNow}</div>`;
+  else if(st==='who'&&!Object.values(D.jug).some(j=>j&&!j.arch))b=`<p class="lbl">Cuando haya jugadores en <b>Jugadores</b>, elige aquí quién eres para recibir los avisos de cartas.</p>`;
   else if(st==='who')b=`<p>¿Quién eres? Elige tu nombre y te avisaremos cuando te jueguen o te roben una carta, aunque tengas la app cerrada.</p>
     <div class="chips">${Object.entries(D.jug).filter(([,j])=>!j.arch).sort((a,c)=>a[1].n.localeCompare(c[1].n,'es')).map(([id,j])=>`<button class="chip" data-a="av" data-v="yo" data-j="${esc(id)}">${esc(j.n)}</button>`).join('')}</div>
     <div class="row">${notNow}</div>`;
