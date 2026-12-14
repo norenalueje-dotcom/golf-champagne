@@ -110,6 +110,11 @@ const GolfStore = {
   sb,
   // Golf Champagne: lectura pública, escritura con el PIN del grupo
   pin: { get: () => localStorage.getItem('champ:pin') || '', set: p => localStorage.setItem('champ:pin', p), clear: () => localStorage.removeItem('champ:pin') },
+  // Avisos al móvil: qué móvil es de qué jugador
+  push: {
+    async put(jid, sub) { const { error } = await sb.rpc('champ_push_put', { p_jid: jid, p_sub: sub }); if (error) throw mapErr(error); },
+    async del(endpoint) { const { error } = await sb.rpc('champ_push_del', { p_endpoint: endpoint }); if (error) throw mapErr(error); }
+  },
   async checkPin(pin) { const { data, error } = await sb.rpc('champ_check', { p_pin: pin }); if (error) throw mapErr(error); return data === true; },
   champ() {
     return makeStore({

@@ -12,7 +12,7 @@ function winTxt(P,s){if(!s||!s.res)return '';const nmI=id=>((P.players||[]).find
   const a=(P.players||[]).map(p=>({p,r:s.res[p.id]})).filter(x=>x.r&&x.r.n);if(!a.length)return '';
   a.sort((x,y)=>s.ptsOk&&y.r.pts!==x.r.pts?y.r.pts-x.r.pts:(y.r.n-x.r.n)||(x.r.tp-y.r.tp));const t=a[0];return `${esc(t.p.n)} · ${s.ptsOk?t.r.pts+' skins':t.r.br+' ('+toPar(t.r.tp)+')'}`}
 function vPartidas(){const ps=Object.entries(D.part).sort((a,b)=>(b[1].fecha||'').localeCompare(a[1].fecha||'')||(b[1].creada||0)-(a[1].creada||0));
-  return header(cfg().nombre,`🍾 ${ps.length} partida${ps.length===1?'':'s'} · scratch`)+liveCard(ps)+convCard()+
+  return header(cfg().nombre,`🍾 ${ps.length} partida${ps.length===1?'':'s'} · scratch`)+avCard(false)+liveCard(ps)+convCard()+
   (writable()?`<button class="btn pri big" data-a="newP">Nueva partida</button>`:'')+
   (Object.keys(D.jug).length===0&&writable()?`<p class="note">Empieza por añadir a los jugadores del grupo en <b>Jugadores</b>.</p>`:'')+
   (ps.length?`<ul class="list">${ps.map(([id,P])=>{const c=course(P.courseId),s=sumOf(id),win=winTxt(P,s);
@@ -135,7 +135,7 @@ function vAjustes(){const t=cfg(),ed=writable(),dis=ed?'':' disabled',off=t.card
   const pinCard=`<section class="card"><h2>PIN del grupo</h2>${ed?`<p class="pinok">✓ Este móvil puede apuntar resultados.</p><button class="btn sm" data-a="pinForget" style="justify-self:start">Olvidar el PIN en este móvil</button>`:`<p class="lbl">Con el PIN, este móvil puede apuntar resultados y cambiar jugadores y ajustes.</p><div class="row"><input class="in" id="pinIn" type="password" autocomplete="off" placeholder="PIN" style="max-width:220px"><button class="btn pri" data-a="pinOk"${S.pinBusy?' disabled':''}>${S.pinBusy?'Comprobando…':'Entrar'}</button></div>${S.pinMsg?`<p class="warn" role="alert">${esc(S.pinMsg)}</p>`:''}`}</section>`;
   const group=(tt,lab)=>{const L=allCards().filter(x=>x.t===tt);return L.length?`<h3>${lab}</h3><ul class="deck">${L.map(x=>`<li><label class="tog"><input type="checkbox" data-cardon="${esc(x.k)}"${off.includes(x.k)?'':' checked'}${dis}><span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span></label>${x.custom&&ed?`<button class="x" data-a="cardDel" data-k="${esc(x.k)}" aria-label="Borrar la carta ${esc(x.n)}">✕</button>`:''}</li>`).join('')}</ul>`:''};
   const NC=S.newCard;
-  return header('Ajustes')+pinCard+`<section class="card"><label class="f">Nombre del grupo<input class="in" data-cf="nombre" value="${esc(t.nombre)}" maxlength="50"${dis}></label></section>
+  return header('Ajustes')+pinCard+avCard(true)+`<section class="card"><label class="f">Nombre del grupo<input class="in" data-cf="nombre" value="${esc(t.nombre)}" maxlength="50"${dis}></label></section>
   <section class="card"><h2>🃏 Baraja de TheGolfCards</h2><p class="lbl">Las que están marcadas entran en el reparto. Hay ${deckOn().length} de ${allCards().length}.</p>
    ${group('pos','Para ti')}${group('neg','Contra un rival')}${group('joker','Comodín')}
    ${ed?(NC?`<div class="card" style="background:var(--soft)"><h3>Carta nueva</h3><label class="f">Nombre<input class="in" data-nc="n" value="${esc(NC.n)}" maxlength="30"></label>

@@ -183,3 +183,6 @@ th.pp1,td.pp1,.hand.pp1{background:var(--p1)}th.pp2,td.pp2,.hand.pp2{background:
 .pedit{border-color:var(--g)}
 h1 small{font:500 15px var(--body)}
 .chip.cused{cursor:default;opacity:.75;border-style:dashed;font-weight:500;color:var(--mut)}.chip.cused s{text-decoration-thickness:2px}.chip.cused small{font-size:12px;margin-left:4px}
+
+/* Avisos al móvil */
+.avisos ol.steps{margin:0;padding-left:22px}.avisos ol.steps li{margin:4px 0}.avisos .chips{margin:4px 0}

@@ -69,9 +69,9 @@ function act(a,d){switch(a){
   case 'csCancel':S.cs=null;break;
   case 'csUse':{if(!writable()||!S.cs)return;const C=calc(S.pid);if(!C)return;const own=C.cu.hand(S.cs.j).find(c=>c.u===S.cs.u);if(!own){S.cs=null;break}
     const use={id:uid(),h:S.hole,j:S.cs.j,u:own.u,k:own.k};if(S.cs.as)use.as=S.cs.as;if(d.v)use.to=d.v;
-    if((use.as||use.k)==='robo'&&d.v){const hd=C.cu.hand(d.v);if(hd.length){const got=hd[Math.floor(Math.random()*hd.length)];use.got=got.u;toast(`🃏 ${pName(C,S.cs.j)} roba ${cardDef(got.k).n}`)}else toast('No le quedaban cartas')}
+    if((use.as||use.k)==='robo'&&d.v){const hd=C.cu.hand(d.v);if(hd.length){const got=hd[Math.floor(Math.random()*hd.length)];use.got=got.u;use.gotK=got.k;toast(`🃏 ${pName(C,S.cs.j)} roba ${cardDef(got.k).n}`)}else toast('No le quedaban cartas')}
     else toast(`🃏 ${cardDef(use.as||use.k).n}${use.to?' contra '+pName(C,use.to):''}`);
-    const X=Object.assign({},(D.cards[S.pid]||{})._x||{});X.uses=[...(Array.isArray(X.uses)?X.uses:[]),use];S.cs=null;saveX(X);break}
+    const X=Object.assign({},(D.cards[S.pid]||{})._x||{});const gotK=use.gotK;delete use.gotK;X.uses=[...(Array.isArray(X.uses)?X.uses:[]),use];S.cs=null;saveX(X);avNotify(use,C,gotK);break}
   case 'csUndo':{if(!writable())return;const X=Object.assign({},(D.cards[S.pid]||{})._x||{});X.uses=(X.uses||[]).filter(u=>u.id!==d.id);saveX(X);break}
   /* Baraja: cartas propias */
   case 'ncNew':S.newCard={n:'',t:'neg',d:''};break;
@@ -109,6 +109,7 @@ function act(a,d){switch(a){
     else if(C.a==='noCards'){const P=D.part[S.pid];if(P){delete P.cards;P.nc=0;put('partidas/'+S.pid,P);const X=Object.assign({},(D.cards[S.pid]||{})._x||{});if(X.uses){X.uses=[];saveX(X)}toast('Partida sin cartas')}}
     else if(C.a==='delP2'){const P=D.part[C.id];if(P){(P.players||[]).forEach(p=>del(`partidas/${C.id}/tarjetas/${p.id}`));if((D.cards[C.id]||{})._x)del(`partidas/${C.id}/tarjetas/_x`)}delete D.part[C.id];delete D.cards[C.id];del('partidas/'+C.id);S.pid=null}
     break}
+  case 'av':avAct(d);return;
   case 'noop':return;
   case 'share':{const C=calc(S.pid);if(!C)return;const t=shareText(C);if(navigator.share){navigator.share({text:t}).catch(()=>{});return}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');return}
   case 'pinOk':{const v=($('#pinIn')||{}).value||'';if(!v.trim()){S.pinMsg='Escribe el PIN.';break}if(!store){S.pinMsg='Sin conexión: prueba cuando tengas cobertura.';break}

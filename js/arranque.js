@@ -8,7 +8,7 @@ function subCards(pid){if(!db||subs[pid])return;const keys=Object.keys(subs);if(
 async function boot(){loadCache();{const m=/^#p=(.+)$/.exec(location.hash);if(m){S.pid=decodeURIComponent(m[1]);S.ptab='res';history.replaceState(null,'',location.pathname)}}render();
   setSync('wait');
   store=await window.storeReady;if(!store){setSync('local');loading=false;render();return}
-  db=store.champ();canWrite=!!store.pin.get();setTimeout(flushOut,1500);window.addEventListener('online',flushOut);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flushOut()});
+  db=store.champ();canWrite=!!store.pin.get();setTimeout(flushOut,1500);setTimeout(avBoot,2500);window.addEventListener('online',flushOut);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flushOut()});
   const tmo=setTimeout(()=>{if(sync==='wait')setSync('err')},10000);const ok=()=>{clearTimeout(tmo);if(sync==='wait'||sync==='err')setSync(writable()?'ok':'ro')};
   db.doc('config/grupo').onSnapshot(s=>{if(!pending('config/grupo'))D.cfg=s.exists?s.data():null;if(!s.metadata.fromCache)ok();saveCache();softRender()},()=>{});
   db.collection('jugadores').onSnapshot(q=>{const J={};q.docs.forEach(d=>{J[d.id]=pending('jugadores/'+d.id)&&D.jug[d.id]?D.jug[d.id]:d.data()});Object.keys(D.jug).forEach(id=>{if(pending('jugadores/'+id))J[id]=D.jug[id]});D.jug=J;if(!q.metadata.fromCache)ok();saveCache();softRender()},()=>{});
