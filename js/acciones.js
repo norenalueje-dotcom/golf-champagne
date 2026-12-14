@@ -112,7 +112,7 @@ function act(a,d){switch(a){
   case 'noop':return;
   case 'share':{const C=calc(S.pid);if(!C)return;const t=shareText(C);if(navigator.share){navigator.share({text:t}).catch(()=>{});return}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');return}
   case 'pinOk':{const v=($('#pinIn')||{}).value||'';if(!v.trim()){S.pinMsg='Escribe el PIN.';break}if(!store){S.pinMsg='Sin conexión: prueba cuando tengas cobertura.';break}
-    S.pinBusy=true;S.pinMsg='';render();store.checkPin(v.trim()).then(ok=>{S.pinBusy=false;if(ok){store.pin.set(v.trim());canWrite=true;readOnly=false;S.pinMsg='';setSync('ok')}else S.pinMsg='Ese PIN no es correcto.';render()}).catch(()=>{S.pinBusy=false;S.pinMsg='No se ha podido comprobar. Revisa la conexión.';render()});return}
+    S.pinBusy=true;S.pinMsg='';render();store.checkPin(v.trim()).then(ok=>{S.pinBusy=false;if(ok){store.pin.set(v.trim());canWrite=true;readOnly=false;S.pinMsg='';setSync('ok');flushOut()}else S.pinMsg='Ese PIN no es correcto.';render()}).catch(()=>{S.pinBusy=false;S.pinMsg='No se ha podido comprobar. Revisa la conexión.';render()});return}
   case 'pinForget':if(store)store.pin.clear();canWrite=false;break;
   case 'backup':{const blob=new Blob([JSON.stringify({app:'golf-champagne',exportada:new Date().toISOString(),config:D.cfg,jugadores:D.jug,partidas:D.part,tarjetas:D.cards},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download='golf-champagne-copia-'+today()+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}
   default:return}
